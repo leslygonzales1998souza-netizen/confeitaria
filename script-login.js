@@ -1,20 +1,20 @@
 document.addEventListener('DOMContentLoaded', iniciarPaginaLogin);
 
 function iniciarPaginaLogin() {
-    // 1. MAPEAMENTO DOS ELEMENTOS DO HTML (Padronizado para const)
-    const formAuth = document.getElementById('form-autenticacao');
-    const areaUsuarioLogado = document.getElementById('area-usuario-logado');
-    const textoBoasVindas = document.getElementById('texto-usuario-boasvindas');
-    const btnLogout = document.getElementById('btn-logout');
-    const loginTitulo = document.getElementById('login-titulo');
-    const grupoNomeCadastro = document.getElementById('grupo-nome-cadastro');
-    const btnAcaoAuth = document.getElementById('btn-acao-auth');
-    const alternarAuthTexto = document.getElementById('alternar-auth-texto');
-    const linkAlternar = document.getElementById('link-ir-para-cadastro');
+    // 1. MAPEAMENTO DOS ELEMENTOS DO HTML (Padronizado para const e querySelector com #)
+    const formAuth = document.querySelector('#form-autenticacao');
+    const areaUsuarioLogado = document.querySelector('#area-usuario-logado');
+    const textoBoasVindas = document.querySelector('#texto-usuario-boasvindas');
+    const btnLogout = document.querySelector('#btn-logout');
+    const loginTitulo = document.querySelector('#login-titulo');
+    const grupoNomeCadastro = document.querySelector('#grupo-nome-cadastro');
+    const btnAcaoAuth = document.querySelector('#btn-acao-auth');
+    const alternarAuthTexto = document.querySelector('#alternar-auth-texto');
+    const linkAlternar = document.querySelector('#link-ir-para-cadastro');
     
-    const inputNomeUser = document.getElementById('usuario-nome');
-    const inputEmailUser = document.getElementById('usuario-email');
-    const inputSenhaUser = document.getElementById('usuario-senha');
+    const inputNomeUser = document.querySelector('#usuario-nome');
+    const inputEmailUser = document.querySelector('#usuario-email');
+    const inputSenhaUser = document.querySelector('#usuario-senha');
 
     let modoCadastro = false;
 
@@ -25,16 +25,15 @@ function iniciarPaginaLogin() {
 
     // Inicializa a verificação de quem está logado
     verificarSessao();
-
+    
     /* =========================================================================
-       👉 RECURSIVIDADE: Mantida e padronizada com Arrow Function (Mais moderna)
+    👉 RECURSIVIDADE: Mantida e padronizada com Arrow Function (Mais moderna)
        ========================================================================= */
     const buscarUsuarioRecursivo = (lista, emailAlvo, indice) => {
         // Caso Base 1: Se o índice chegou no final do array, o usuário não existe
         if (indice >= lista.length) {
             return null;
         }
-        
         // Caso Base 2: Se achou o e-mail igual, retorna o usuário encontrado
         if (lista[indice].email === emailAlvo) {
             return lista[indice];
@@ -68,12 +67,15 @@ function iniciarPaginaLogin() {
             alternarAuthTexto.innerHTML = 'Não tem uma conta? <a href="#" id="lk-mudar" style="color:#E5A93C;font-weight:bold;text-decoration:none;">Cadastre-se aqui</a>';
         }
         
-        // Readiciona o evento do clique usando Arrow Function
-        document.getElementById('lk-mudar').addEventListener('click', (e) => {
-            e.preventDefault();
-            modoCadastro = !modoCadastro;
-            configurarFormulario();
-        });
+        // 👉 CORREÇÃO: Readiciona o evento do clique usando o padrão querySelector para o link gerado dinamicamente
+        const linkMudarDinamico = document.querySelector('#lk-mudar');
+        if (linkMudarDinamico) {
+            linkMudarDinamico.addEventListener('click', (e) => {
+                e.preventDefault();
+                modoCadastro = !modoCadastro;
+                configurarFormulario();
+            });
+        }
     }
 
     // 3. ENVIO DO FORMULÁRIO (LOGIN OU CADASTRO)
@@ -84,8 +86,10 @@ function iniciarPaginaLogin() {
     function enviarFormulario(evento) {
         evento.preventDefault();
         
-        const emailDigitado = inputEmailUser.value.trim().toLowerCase();
-        const senhaDigitada = inputSenhaUser.value.trim();
+        // Proteções extras de leitura para evitar quebras de valor nulo
+        const emailDigitado = inputEmailUser ? inputEmailUser.value.trim().toLowerCase() : "";
+        const senhaDigitada = inputSenhaUser ? inputSenhaUser.value.trim() : "";
+        const nomeDigitado = inputNomeUser ? inputNomeUser.value.trim() : "";
         const banco = JSON.parse(localStorage.getItem('banco_usuarios')) || [];
 
         // 👉 CHAMADA DA FUNÇÃO RECURSIVA: Procura começando do índice 0
@@ -99,7 +103,7 @@ function iniciarPaginaLogin() {
             }
 
             const novoUsuario = {
-                nome: inputNomeUser.value.trim(),
+                nome: nomeDigitado,
                 email: emailDigitado,
                 senha: senhaDigitada
             };
@@ -116,7 +120,6 @@ function iniciarPaginaLogin() {
                 alert("E-mail ou senha incorretos!");
                 return;
             }
-
             localStorage.setItem('usuario_logado', JSON.stringify(usuarioEncontrado));
             alert("Login efetuado com sucesso!");
             window.location.href = "index.html";
@@ -139,9 +142,8 @@ function iniciarPaginaLogin() {
         if (logado) {
             if (formAuth) formAuth.style.display = "none";
             if (alternarAuthTexto) alternarAuthTexto.style.display = "none";
-            
             loginTitulo.textContent = "👤 Dados do Perfil";
-            textoBoasVindas.textContent = `Olá, ${logado.nome}! Você está conectado.`;
+            textoBoasVindas.textContent = `Olá, ${logado.nome || "Cliente"}! Você está conectado.`;
             
             if (areaUsuarioLogado) areaUsuarioLogado.style.display = "block";
         }
